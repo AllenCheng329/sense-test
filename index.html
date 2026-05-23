@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Tian.xian — Color & Sound Memory Games</title>
+  <meta name="description" content="Color and sound memory games. Recreate colors and tones from memory.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div id="audio-gate">
+  <div class="gate-sheet">
+    <div class="gate-handle"></div>
+    <svg class="gate-icon" viewBox="0 0 24 24" fill="none"><path d="M3.75 7.75H5.35c.42 0 .83-.13 1.17-.38l4.94-3.55c.33-.24.79 0 .79.4v15.55c0 .4-.46.64-.79.4l-4.94-3.55c-.34-.24-.75-.38-1.17-.38H3.75A2 2 0 011.75 14.25v-4.5a2 2 0 012-2z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.9 8.11a5.5 5.5 0 010 7.78M19.25 4.75a11 11 0 010 14.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="gate-line">Turn on your sound.</div>
+    <div class="gate-line">Put on your headphones.</div>
+    <button class="gate-btn" id="gateBtn">Got it</button>
+  </div>
+</div>
+
+<div id="brutal-flash" aria-hidden="true"></div>
+
+<!-- ========== DESKTOP HEADER ========== -->
+<div class="desktop-header">
+  <a class="desk-brand" href="#">Tian.xian</a>
+  <a class="desk-tab active" data-mode="color" href="#">color</a>
+  <a class="desk-tab" data-mode="sound" href="#">sound</a>
+  <a class="desk-tab" data-mode="time" href="#">time</a>
+</div>
+
+<!-- ========== SOUND GAME ========== -->
+<div id="game-sound" class="game-container hidden">
+  <div id="snd-intro-screen" class="screen active">
+    <canvas id="snd-intro-wave-back"></canvas>
+    <canvas id="snd-intro-wave-canvas"></canvas>
+    <h1 class="intro-title">sound</h1>
+    <div class="intro-body">
+      <p>Most people think they have a good ear. Some people are&nbsp;wrong.</p>
+      <p>We'll play you five tones, then you'll recreate them from&nbsp;memory.</p>
+    </div>
+    <div class="intro-mode-label">Solo or multiplayer?</div>
+    <div class="intro-mode-btns">
+      <button class="intro-mode-btn" id="snd-intro-solo" aria-label="Play solo"><svg viewBox="0 0 24 24" fill="none"><path d="M15.75 6.5a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM12 13.25c-3.4 0-5.96 2.01-7.02 4.86-.4 1.12.54 2.14 1.72 2.14h10.6c1.18 0 2.12-1.02 1.72-2.14-1.06-2.85-3.63-4.86-7.02-4.86z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
+      <button class="intro-mode-btn" id="snd-intro-multi" aria-label="Multiplayer"><svg viewBox="0 0 24 24" fill="none"><path d="M12 9.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM4.5 11a2 2 0 100-4 2 2 0 000 4zM19.5 11a2 2 0 100-4 2 2 0 000 4zM8.5 19.25h7c.97 0 1.75-.78 1.75-1.75 0-2.9-2.35-5.25-5.25-5.25S6.75 14.6 6.75 17.5c0 .97.78 1.75 1.75 1.75zM3.75 18.25H2.5a.86.86 0 01-1.51-1.92 4.25 4.25 0 013.51-2.52M20.25 18.25H21.5a.86.86 0 001.51-1.92 4.25 4.25 0 00-3.51-2.52" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="intro-mode-btn easy-btn easy" id="snd-intro-easy" aria-label="Easy mode">
+        <div class="toggle-slider"><div class="toggle-track"><div class="toggle-knob"></div></div><span class="toggle-label">Easy</span></div>
+      </button>
+    </div>
+    <span class="intro-credit">
+      <a href="#">Discord</a><span style="opacity:0.4;margin:0 4px">&middot;</span><a href="#" style="opacity:0.5">Privacy</a><span style="opacity:0.4;margin:0 4px">&middot;</span><a href="#" style="opacity:0.5">Scoring</a><span style="opacity:0.4;margin:0 4px">&middot;</span><a href="#" style="opacity:0.5">Socials</a>
+    </span>
+  </div>
+  <div id="snd-countdown-screen" class="screen">
+    <div class="round-indicator" id="snd-countdown-round"></div>
+    <div id="snd-countdown-word"></div>
+    <span class="watermark">Tian.xian</span>
+  </div>
+  <div id="snd-play-screen" class="screen listening">
+    <div class="round-indicator" id="snd-play-round"></div>
+    <span class="watermark">Tian.xian</span>
+    <canvas id="snd-play-canvas-back" class="play-canvas-layer"></canvas>
+    <canvas id="snd-play-canvas-front" class="play-canvas-layer"></canvas>
+    <div id="snd-timer-value"><span id="snd-timer-int">3</span><span id="snd-timer-dec">00</span></div>
+    <div id="snd-timer-label">Seconds to remember</div>
+    <div id="snd-play-hz"><span id="snd-play-hz-num"></span><span id="snd-play-hz-unit">Hz</span></div>
+    <button class="go-btn" id="snd-play-go" aria-label="Submit tone"><svg viewBox="0 0 24 24" fill="none"><path d="M14 5.75L20.25 12L14 18.25" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M19.5 12H3.75" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+  <div id="snd-result-screen" class="screen">
+    <div class="round-indicator" id="snd-result-round"></div>
+    <canvas id="snd-result-canvas-back" class="result-canvas-layer"></canvas>
+    <canvas id="snd-result-canvas-front" class="result-canvas-layer"></canvas>
+    <div id="snd-result-score"><span class="score-int">0</span><span class="score-dot">.</span><span class="score-dec">00</span></div>
+    <div id="snd-result-feedback"></div>
+    <div id="snd-result-hz">
+      <div id="snd-result-target-hz"><span class="result-target-label">target</span><span class="result-hz-num" id="snd-result-target-num"></span><span class="result-hz-unit">Hz</span></div>
+      <div id="snd-result-pick-hz"><span class="result-hz-num" id="snd-result-pick-num"></span><span class="result-hz-unit">Hz</span></div>
+    </div>
+    <button id="snd-result-go" aria-label="Next round"><svg viewBox="0 0 24 24" fill="none"><path d="M14 5.75L20.25 12L14 18.25" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M19.5 12H3.75" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+  <div id="snd-total-screen" class="screen">
+    <button class="close-btn" id="snd-total-close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none"><path d="M6.25 6.25L17.75 17.75M17.75 6.25L6.25 17.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+    <div class="total-title">results</div>
+    <div class="total-description" id="snd-total-description"></div>
+    <div class="total-score-wrap" id="snd-total-score"><span class="score-int">0</span><span class="score-dot">.</span><span class="score-dec">00</span><span class="score-slash">/</span><span class="score-max">50</span></div>
+    <div class="total-rounds" id="snd-total-rounds"></div>
+    <div class="total-cta-row"><button class="play-again-btn" id="snd-play-again">Play Again</button></div>
+  </div>
+</div>
+
+<!-- ========== COLOR GAME ========== -->
+<div id="game-color" class="game-container">
+  <div id="clr-intro-screen" class="screen active">
+    <canvas id="clr-intro-wave-back"></canvas>
+    <canvas id="clr-intro-wave-canvas"></canvas>
+    <h1 class="intro-title">color</h1>
+    <div class="intro-body">
+      <p>Humans can't reliably recall colors. This is a simple game to see how good (or bad) you are at&nbsp;it.</p>
+      <p>We'll show you five colors, then you'll try and recreate&nbsp;them.</p>
+    </div>
+    <div class="intro-mode-label">Solo or multiplayer?</div>
+    <div class="intro-mode-btns">
+      <button class="intro-mode-btn" id="clr-intro-solo" aria-label="Play solo"><svg viewBox="0 0 24 24" fill="none"><path d="M15.75 6.5a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM12 13.25c-3.4 0-5.96 2.01-7.02 4.86-.4 1.12.54 2.14 1.72 2.14h10.6c1.18 0 2.12-1.02 1.72-2.14-1.06-2.85-3.63-4.86-7.02-4.86z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
+      <button class="intro-mode-btn" id="clr-intro-multi" aria-label="Multiplayer"><svg viewBox="0 0 24 24" fill="none"><path d="M12 9.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM4.5 11a2 2 0 100-4 2 2 0 000 4zM19.5 11a2 2 0 100-4 2 2 0 000 4zM8.5 19.25h7c.97 0 1.75-.78 1.75-1.75 0-2.9-2.35-5.25-5.25-5.25S6.75 14.6 6.75 17.5c0 .97.78 1.75 1.75 1.75zM3.75 18.25H2.5a.86.86 0 01-1.51-1.92 4.25 4.25 0 013.51-2.52M20.25 18.25H21.5a.86.86 0 001.51-1.92 4.25 4.25 0 00-3.51-2.52" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="intro-mode-btn" id="clr-intro-daily" aria-label="Daily"><svg viewBox="0 0 24 24" fill="none"><path d="M4.75 8.75a2 2 0 012-2h10.5a2 2 0 012 2v8.5a2 2 0 01-2 2H6.75a2 2 0 01-2-2v-8.5zM8 4.75V8.25M16 4.75V8.25M7.75 10.75h8.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8.5" cy="13.5" r="1.15" fill="currentColor"/><circle cx="12" cy="13.5" r="1.15" fill="currentColor"/><circle cx="15.5" cy="13.5" r="1.15" fill="currentColor"/><circle cx="8.5" cy="16.5" r="1.15" fill="currentColor"/><circle cx="12" cy="16.5" r="1.15" fill="currentColor"/></svg></button>
+      <button class="mode-toggle" id="clr-mode-toggle" aria-label="Change difficulty"><span class="mode-label" id="clr-mode-label">Easy</span><span class="mode-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+    </div>
+    <span class="intro-credit">
+      <a href="#">Discord</a><span style="opacity:0.4;margin:0 4px">&middot;</span><a href="#" style="opacity:0.5">Privacy</a><span style="opacity:0.4;margin:0 4px">&middot;</span><a href="#" style="opacity:0.5">Scoring</a><span style="opacity:0.4;margin:0 4px">&middot;</span><a href="#" style="opacity:0.5">Socials</a>
+    </span>
+  </div>
+  <div id="clr-countdown-screen" class="screen">
+    <div class="round-indicator" id="clr-countdown-round"></div>
+    <div id="clr-countdown-word"></div>
+    <span class="watermark">Tian.xian</span>
+  </div>
+  <div id="clr-picker-screen" class="screen">
+    <div id="clr-picker-bg"></div>
+    <div id="clr-picker-timer-value"><span id="clr-picker-timer-int">5</span><span id="clr-picker-timer-dec">00</span></div>
+    <div id="clr-picker-timer-label">Seconds to select</div>
+    <div class="round-indicator" id="clr-picker-round"></div>
+    <span class="watermark" id="clr-picker-wm">Tian.xian</span>
+    <div class="strip-container">
+      <div class="strip" id="clr-h-strip"><div class="strip-handle" id="clr-h-handle"></div></div>
+      <div class="strip" id="clr-s-strip"><div class="strip-handle" id="clr-s-handle"></div></div>
+      <div class="strip" id="clr-b-strip"><div class="strip-handle" id="clr-b-handle"></div></div>
+    </div>
+    <div id="clr-picker-channel-label"></div>
+    <div id="clr-picker-info">
+      <div id="clr-picker-label">Your selection</div>
+      <div id="clr-picker-values">H180 S80 B90</div>
+    </div>
+    <button class="go-btn" id="clr-picker-go" aria-label="Submit color"><svg viewBox="0 0 24 24" fill="none"><path d="M14 5.75L20.25 12L14 18.25" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M19.5 12H3.75" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+  <div id="clr-result-screen" class="screen">
+    <div class="round-indicator" id="clr-result-round"></div>
+    <div id="clr-result-score"><span class="score-int">0</span><span class="score-dot">.</span><span class="score-dec">00</span></div>
+    <div id="clr-result-feedback"></div>
+    <div class="result-half" id="clr-result-top"><span class="result-label">Your selection</span><span class="result-hsb" id="clr-result-top-hsb"></span></div>
+    <div class="result-half" id="clr-result-bottom"><span class="result-label">Original</span><span class="result-hsb" id="clr-result-bottom-hsb"></span></div>
+    <button class="go-btn" id="clr-result-go" aria-label="Next round"><svg viewBox="0 0 24 24" fill="none"><path d="M14 5.75L20.25 12L14 18.25" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M19.5 12H3.75" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+  <div id="clr-total-screen" class="screen">
+    <button class="close-btn" id="clr-total-close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none"><path d="M6.25 6.25L17.75 17.75M17.75 6.25L6.25 17.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+    <div class="total-title">results</div>
+    <div class="total-description" id="clr-total-description"></div>
+    <div class="total-rank-row">
+      <div id="clr-total-ranking"></div>
+      <div class="total-score-wrap" id="clr-total-score"><span class="score-int">0</span><span class="score-dot">.</span><span class="score-dec">00</span><span class="score-slash">/</span><span class="score-max">50</span></div>
+    </div>
+    <div id="clr-total-swatches"></div>
+    <div class="total-cta-row"><button class="play-again-btn" id="clr-play-again">Play Again</button></div>
+  </div>
+  <div id="clr-daily-intro-screen" class="screen">
+    <button class="close-btn" id="clr-daily-close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none"><path d="M6.25 6.25L17.75 17.75M17.75 6.25L6.25 17.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+    <div class="daily-title">daily</div>
+    <div class="daily-body"><p>Five colors. Same for everyone on Earth. You get one shot. No pressure.</p></div>
+    <button class="go-btn" id="clr-daily-play" aria-label="Play daily"><svg viewBox="0 0 24 24" fill="none"><path d="M14 5.75L20.25 12L14 18.25" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M19.5 12H3.75" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+</div>
+
+<!-- ========== TIME GAME ========== -->
+<div id="game-time" class="game-container hidden">
+  <div id="tme-intro-screen" class="screen active">
+    <canvas id="tme-intro-wave-back"></canvas>
+    <canvas id="tme-intro-wave-canvas"></canvas>
+    <h1 class="intro-title">time</h1>
+    <div class="intro-body">
+      <p>You experience time constantly. Let's see how good you are at measuring&nbsp;it.</p>
+      <p>We'll show you five durations, then you'll try to recreate them from&nbsp;memory.</p>
+    </div>
+    <div class="intro-mode-label">Solo or multiplayer?</div>
+    <div class="intro-mode-btns">
+      <button class="intro-mode-btn" id="tme-intro-solo" aria-label="Play solo"><svg viewBox="0 0 24 24" fill="none"><path d="M15.75 6.5a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM12 13.25c-3.4 0-5.96 2.01-7.02 4.86-.4 1.12.54 2.14 1.72 2.14h10.6c1.18 0 2.12-1.02 1.72-2.14-1.06-2.85-3.63-4.86-7.02-4.86z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
+      <button class="intro-mode-btn" id="tme-intro-multi" aria-label="Multiplayer"><svg viewBox="0 0 24 24" fill="none"><path d="M12 9.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM4.5 11a2 2 0 100-4 2 2 0 000 4zM19.5 11a2 2 0 100-4 2 2 0 000 4zM8.5 19.25h7c.97 0 1.75-.78 1.75-1.75 0-2.9-2.35-5.25-5.25-5.25S6.75 14.6 6.75 17.5c0 .97.78 1.75 1.75 1.75zM3.75 18.25H2.5a.86.86 0 01-1.51-1.92 4.25 4.25 0 013.51-2.52M20.25 18.25H21.5a.86.86 0 001.51-1.92 4.25 4.25 0 00-3.51-2.52" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="intro-mode-btn" id="tme-intro-daily" aria-label="Daily"><svg viewBox="0 0 24 24" fill="none"><path d="M4.75 8.75a2 2 0 012-2h10.5a2 2 0 012 2v8.5a2 2 0 01-2 2H6.75a2 2 0 01-2-2v-8.5zM8 4.75V8.25M16 4.75V8.25M7.75 10.75h8.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8.5" cy="13.5" r="1.15" fill="currentColor"/><circle cx="12" cy="13.5" r="1.15" fill="currentColor"/><circle cx="15.5" cy="13.5" r="1.15" fill="currentColor"/><circle cx="8.5" cy="16.5" r="1.15" fill="currentColor"/><circle cx="12" cy="16.5" r="1.15" fill="currentColor"/></svg></button>
+    </div>
+    <span class="intro-credit">
+      <a href="#">Discord</a><span style="opacity:0.4;margin:0 4px">&middot;</span><a href="#" style="opacity:0.5">Privacy</a><span style="opacity:0.4;margin:0 4px">&middot;</span><a href="#" style="opacity:0.5">Scoring</a><span style="opacity:0.4;margin:0 4px">&middot;</span><a href="#" style="opacity:0.5">Socials</a>
+    </span>
+  </div>
+  <div id="tme-countdown-screen" class="screen">
+    <div class="round-indicator" id="tme-countdown-round"></div>
+    <div id="tme-countdown-word"></div>
+    <span class="watermark">Tian.xian</span>
+  </div>
+  <div id="tme-watch-screen" class="screen">
+    <div class="round-indicator" id="tme-watch-round"></div>
+    <span class="watermark">Tian.xian</span>
+    <canvas id="tme-watch-canvas-back" class="play-canvas-layer"></canvas>
+    <canvas id="tme-watch-canvas-front" class="play-canvas-layer"></canvas>
+    <div id="tme-watch-circle">
+      <div id="tme-watch-pulse"></div>
+    </div>
+    <div id="tme-watch-label">Watch the pulse...</div>
+    <div id="tme-timer"><span id="tme-timer-int">3</span><span id="tme-timer-dec">00</span></div>
+    <div id="tme-timer-label">Seconds to remember</div>
+  </div>
+  <div id="tme-hold-screen" class="screen">
+    <div class="round-indicator" id="tme-hold-round"></div>
+    <canvas id="tme-hold-canvas-back" class="play-canvas-layer"></canvas>
+    <canvas id="tme-hold-canvas-front" class="play-canvas-layer"></canvas>
+    <div id="tme-hold-circle">
+      <div id="tme-hold-fill"></div>
+      <div id="tme-hold-label">Hold to match</div>
+    </div>
+    <div id="tme-timer-hold"><span id="tme-timer-int-h">3</span><span id="tme-timer-dec-h">00</span></div>
+    <div id="tme-timer-label-h">Seconds to remember</div>
+    <button class="go-btn" id="tme-hold-go" aria-label="Submit"><svg viewBox="0 0 24 24" fill="none"><path d="M14 5.75L20.25 12L14 18.25" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M19.5 12H3.75" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+  <div id="tme-result-screen" class="screen">
+    <div class="round-indicator" id="tme-result-round"></div>
+    <canvas id="tme-result-canvas-back" class="result-canvas-layer"></canvas>
+    <canvas id="tme-result-canvas-front" class="result-canvas-layer"></canvas>
+    <div id="tme-result-score"><span class="score-int">0</span><span class="score-dot">.</span><span class="score-dec">00</span></div>
+    <div id="tme-result-feedback"></div>
+    <div id="tme-result-times">
+      <div id="tme-result-target-time"><span class="result-target-label">target</span><span class="result-hz-num" id="tme-result-target-num"></span><span class="result-hz-unit">s</span></div>
+      <div id="tme-result-pick-time"><span class="result-hz-num" id="tme-result-pick-num"></span><span class="result-hz-unit">s</span></div>
+    </div>
+    <button id="tme-result-go" aria-label="Next round"><svg viewBox="0 0 24 24" fill="none"><path d="M14 5.75L20.25 12L14 18.25" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M19.5 12H3.75" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+  <div id="tme-total-screen" class="screen">
+    <button class="close-btn" id="tme-total-close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none"><path d="M6.25 6.25L17.75 17.75M17.75 6.25L6.25 17.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+    <div class="total-title">results</div>
+    <div class="total-description" id="tme-total-description"></div>
+    <div class="total-score-wrap" id="tme-total-score"><span class="score-int">0</span><span class="score-dot">.</span><span class="score-dec">00</span><span class="score-slash">/</span><span class="score-max">50</span></div>
+    <div class="total-rounds" id="tme-total-rounds"></div>
+    <div class="total-cta-row"><button class="play-again-btn" id="tme-play-again">Play Again</button></div>
+  </div>
+  <div id="tme-daily-intro-screen" class="screen">
+    <button class="close-btn" id="tme-daily-close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none"><path d="M6.25 6.25L17.75 17.75M17.75 6.25L6.25 17.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+    <div class="daily-title">daily</div>
+    <div class="daily-body"><p>Five durations. Same for everyone on Earth. You get one shot. No pressure.</p></div>
+    <button class="go-btn" id="tme-daily-play" aria-label="Play daily"><svg viewBox="0 0 24 24" fill="none"><path d="M14 5.75L20.25 12L14 18.25" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M19.5 12H3.75" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
